@@ -1,0 +1,146 @@
+@startuml
+class Hero {
+    - name : String
+    - emotion : Emotion
+    - isSleeping : boolean
+    - movementState : Movement
+    - currentLocation : WorldObject
+    - target : WorldObject
+    - inventory : ArrayList<SupplyItem>
+    + Hero(name : String, startLocation : WorldObject)
+    + changeSleep() : void
+    + move() : void
+    + lookAround(worldObjects : ArrayList<WorldObject>) : void
+    - stopWalking() : void
+    - startWalking() : void
+    + setTarget(worldObject : WorldObject)
+    + collectSupplies(loot : Lootable) : void
+    + chooseTarget(targets : ArrayList<WorldObject>) : WorldObject
+}
+enum Emotion {
+    SURPRISED
+    HOPEFUL
+    CALM
+}
+Hero --> Emotion
+enum Movement {
+    WALK
+    STAND
+}
+Hero --> Movement
+class SupplyItem <<record>> {
+    - name : String
+    - amount : int
+    + SupplyItem(name : String, amount : int)
+}
+Hero o-- SupplyItem
+abstract class WorldObject {
+    # name : String
+    # blockWay : boolean
+    # WorldObject (name : String)
+    + {abstract} isReachable() : boolean
+}
+Hero --> WorldObject
+abstract class Craft {
+    # isOnWater : boolean
+    # distanceMiles : double
+    # Craft(name : String, isOnWaner : boolean; distanceMiles : double)
+    + drift() : void
+}
+WorldObject <|-- Craft
+class Ship {
+    - position : Position
+    - nearRock : Rock
+    + Ship(name : String)
+    + stayAfloat() : void
+}
+Craft <|-- Ship
+enum Position {
+    ON_SIDE
+    ON_BOTTOM
+}
+Ship --> Position
+class Boat {
+    - sideDirection : String
+    - supplies : ArrayList<SupplyItem>
+    + Boat(name : String, sideDirection : String)
+}
+Craft <|-- Boat
+class Bay {
+    - widthMiles : double
+    + Bay(name : String, widthMiles : double)
+    + cross() : void throws PathBlockedException
+}
+WorldObject <|-- Bay
+class Tree {
+    - hasShelter : boolean
+    - heightMeters : double
+    + Tree(name: String, heightMeters : double)
+}
+WorldObject <|-- Tree
+class Rock {
+    - hasShipNearby : boolean
+    + Rock(name : String)
+}
+WorldObject <|-- Rock
+Ship --> Rock
+interface Lootable {
+    + takeSupplies() : SupplyItem
+}
+Lootable <|.. Ship
+Lootable <|.. Boat
+Hero ..> Lootable
+class Hold {
+    - items : ArrayList<SupplyItem>
+    + extractItem() : SupplyItem
+    + isAccessible() : boolean
+}
+Ship *-- Hold
+class Environment {
+    - weather : Weather
+    - isWindy : boolean
+    - seaCondition : SeaCondition
+    - dayTime : DayTime
+    + changeWeather(newWeather : Weather) : void
+    + changeSeaCondition(newSeaCondition : SeaCondition) : void
+    + nightTide(ship : Ship, Rock : rock) : void
+}
+Environment --> Ship
+Environment --> Rock
+enum Weather {
+    RAINY
+    SNOWY
+    MISTY
+    CLOUDY
+    CLEAR
+}
+Environment --> Weather
+enum SeaCondition {
+    BIG_WAVES
+    CALM
+    STORM
+    SMALL_WAVES
+}
+Environment --> SeaCondition
+enum DayTime {
+    NIGHT
+    MORNING
+    AFTERNOON
+    EVENING
+}
+Environment --> DayTime
+class Exception <<Java>> {}
+class PathBlockedException <<exception>> {
+    + PathBlockedException(message : String)
+    + getMessage() : String
+}
+Bay ..> PathBlockedException
+Exception <|-- PathBlockedException
+class RuntimeException <<Java>> {}
+class InvalidStateException {
+    + InvalidStateException(message : String)
+    + getMessage() : String
+}
+RuntimeException <|-- InvalidStateException
+Hero ..> InvalidStateException
+@enduml
